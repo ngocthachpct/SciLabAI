@@ -43,7 +43,12 @@ export async function getUsage(key: string): Promise<number> {
   const db = getDb();
   if (!db) return 0;
   try {
-    const rows = (await db`
+    const rows = (key.startsWith("ip:") ? await db`
+      SELECT LEAST(COUNT(*), 1)::int AS count FROM ai_usage
+      WHERE user_key = ${key}
+        AND created_at >= date_trunc('day', now(), 'Asia/Ho_Chi_Minh')
+        AND (feature NOT LIKE 'pending:%' OR created_at > now() - interval '10 minutes')
+    ` : await db`
       SELECT COUNT(*)::int AS count FROM ai_usage WHERE user_key = ${key}
     `) as unknown as { count: number }[];
     return Number(rows[0]?.count ?? 0);
@@ -60,7 +65,7 @@ export async function getPlanStatus(
     getPlan(userId),
     getUsage(identityKey(userId, ip)),
   ]);
-  const freeLimit = getFreeLimit();
+  const freeLimit = userId ? getFreeLimit() : 1;
   return {
     plan,
     isPro: plan === "pro",
@@ -72,9 +77,7 @@ export async function getPlanStatus(
 }
 
 /**
- * Free users get a small lifetime quota shared by every Gemini feature.
- * Pro users bypass the quota. When the DB is unavailable we fail open so
- * local/demo flows keep working.
+ * Signed-in Free accounts have a lifetime limit. Guests share a daily IP limit.
  */
 export async function canGenerate(
   userId: string | null,
@@ -84,6 +87,49 @@ export async function canGenerate(
   const status = await getPlanStatus(userId, ip);
   if (!db || status.isPro) return { allowed: true, status };
   return { allowed: status.used < status.freeLimit, status };
+}
+
+// Claim a guest slot before contacting Gemini. The unique index serializes
+// concurrent requests across features and server instances.
+export async function generateWithUsage<T>(
+  userId: string | null,
+  ip: string | null,
+  feature: AiFeature,
+  generate: () => Promise<T>
+): Promise<T | null> {
+  if (userId) {
+    const result = await generate();
+    await recordGeneration(userId, ip, feature);
+    return result;
+  }
+  const db = getDb();
+  if (!db) throw new Error("Không kiểm tra được lượt AI hôm nay.");
+  const key = identityKey(null, ip);
+  const token = "pending:" + crypto.randomUUID();
+  const rows = await db`
+    INSERT INTO ai_usage (user_key, feature, guest_day)
+    SELECT ${key}, ${token}, (now() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date
+    WHERE NOT EXISTS (
+      SELECT 1 FROM ai_usage WHERE user_key = ${key} AND guest_day IS NULL
+        AND created_at >= date_trunc('day', now(), 'Asia/Ho_Chi_Minh')
+    )
+    ON CONFLICT (user_key, guest_day) DO UPDATE
+      SET feature = EXCLUDED.feature, created_at = now()
+      WHERE ai_usage.feature LIKE 'pending:%'
+        AND ai_usage.created_at <= now() - interval '10 minutes'
+    RETURNING id
+  ` as { id: string }[];
+  if (!rows.length) return null;
+  const id = rows[0].id;
+  try {
+    const result = await generate();
+    const saved = await db`UPDATE ai_usage SET feature = ${feature}
+      WHERE id = ${id} AND feature = ${token} RETURNING id` as { id: string }[];
+    return saved.length ? result : null;
+  } catch (error) {
+    await db`DELETE FROM ai_usage WHERE id = ${id} AND feature = ${token}`;
+    throw error;
+  }
 }
 
 export async function recordGeneration(
@@ -129,7 +175,7 @@ export const PRO_REQUIRED_MESSAGE =
   "Em đã dùng hết lượt AI miễn phí. Nâng cấp SciLab Pro để tiếp tục tạo bài bằng AI và phân tích phản ứng mới — hoặc học các bài có sẵn nhé!";
 
 export const GUEST_PRO_REQUIRED_MESSAGE =
-  "Khách đã dùng lượt AI miễn phí. Hãy đăng nhập rồi nâng cấp SciLab Pro để tiếp tục dùng AI — hoặc học các bài có sẵn nhé!";
+  "Khách có 1 lượt AI mỗi ngày theo địa chỉ IP. Lượt hôm nay đã được dùng hoặc đang xử lý. Lượt mới có lúc 0 giờ Việt Nam. Em vẫn có thể học bài có sẵn.";
 
 export function isDemoProAllowed(): boolean {
   const raw = process.env.ALLOW_DEMO_PRO;

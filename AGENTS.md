@@ -1,0 +1,1 @@
+Luôn hoàn thành trọn vẹn yêu cầu của người dùng trong một lượt. Không dừng lại giữa chừng để hỏi hoặc báo cáo sau khi chỉ sửa một phần nhỏ. Chỉ kết thúc lượt khi tất cả đầu việc đã xong và đã kiểm tra typecheck/lint.

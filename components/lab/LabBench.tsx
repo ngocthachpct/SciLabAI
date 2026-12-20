@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useRef, useState } from "react";
 import { useReducedMotion } from "framer-motion";
@@ -8,7 +8,6 @@ import { ObservingLoader } from "@/components/analysis/ObservingLoader";
 import type { Reagent } from "@/lib/reagents";
 import type { ReactionResult, ReactResponse } from "@/lib/schema";
 import { playSound } from "@/lib/sfx";
-import { Sparkle } from "@/components/decor/Sparkle";
 
 export interface ExperimentRun {
   id: number;
@@ -119,7 +118,7 @@ export function LabBench({
       later(800, () => setSolidPiece({ color: b.color }));
     } else {
       later(800, () => setPourB(true));
-      later(1100, () => setLiquid({ level: 70, color: b.color }));
+      later(1100, () => setLiquid({ level: a.state === 'solid' ? 40 : 70, color: b.color }));
       later(1700, () => setPourB(false));
     }
     // Both solids: a small water base so the piece is visible
@@ -144,7 +143,7 @@ export function LabBench({
       if ("result" in res) {
         const fx = res.result.visual_effects;
         // Transition to final color (0.8s easeInOut inside Beaker)
-        setLiquid({ level: 65, color: fx.final_liquid_color });
+        setLiquid(prev => ({ ...prev, color: fx.final_liquid_color }));
         setAfter(
           res.result.has_reaction
             ? {
@@ -206,37 +205,12 @@ export function LabBench({
   return (
     <section
       aria-label="Bàn thí nghiệm"
-      className="card-sticker relative flex h-full min-h-[420px] flex-col items-center justify-center overflow-hidden"
-      style={{ backgroundColor: "#f7ecd8" }}
+      className="lab-studio lab-chemistry card-sticker relative flex flex-col items-center justify-center overflow-hidden"
     >
-      {/* Sunburst illustration behind the beaker */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute left-1/2 -translate-x-1/2 rounded-full"
-        style={{
-          bottom: "10%",
-          width: 560,
-          height: 560,
-          background:
-            "repeating-conic-gradient(from -6deg at 50% 50%, rgba(242,193,78,0.30) 0deg 8deg, transparent 8deg 24deg)",
-        }}
-      />
-      {/* Wood bench plank (illustration) */}
-      <div
-        aria-hidden
-        className="absolute inset-x-0 bottom-0 h-[30%]"
-        style={{
-          background:
-            "repeating-linear-gradient(90deg, rgba(98,64,34,0.16) 0 2.5px, transparent 2.5px 54px), linear-gradient(#d9a86c, #c08a4e)",
-          borderTop: "3px solid var(--color-ink)",
-        }}
-      />
-      <Sparkle className="absolute left-5 top-5" tone="#e07a5f" delay="0.3s" />
-      <Sparkle className="absolute right-6 top-10" tone="#3f9e8d" delay="1.4s" size={16} />
-
+      <div className="lab-table" aria-hidden />
       {/* Empty-state guide (spec 10.3) */}
       {showHint && (
-        <div className="absolute inset-x-0 top-7 z-10 flex flex-col items-center gap-2.5 text-center">
+        <div className="absolute inset-x-0 top-12 z-10 flex flex-col items-center gap-2.5 text-center">
           <p className="font-display text-sm font-bold text-ink-soft">
             Chọn 2 hóa chất để bắt đầu thí nghiệm
           </p>
@@ -253,7 +227,7 @@ export function LabBench({
       )}
 
       {/* Beaker + pouring bottles */}
-      <div className="relative z-10">
+      <div className="lab-apparatus relative z-10">
         {run && run.a.state !== "solid" && (
           <PourAnimation
             key={`pour-a-${run.id}`}
@@ -261,6 +235,7 @@ export function LabBench({
             labelColor={run.a.labelColor}
             formula={run.a.formula}
             side="left"
+            level={liquid.level}
             pouring={pourA}
           />
         )}
@@ -271,6 +246,7 @@ export function LabBench({
             labelColor={run.b.labelColor}
             formula={run.b.formula}
             side="right"
+            level={liquid.level}
             pouring={pourB}
           />
         )}

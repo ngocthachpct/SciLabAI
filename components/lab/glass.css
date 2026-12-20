@@ -1,0 +1,122 @@
+.lab-studio {
+  background: radial-gradient(ellipse at 26% 18%, #fffcf2 0, transparent 58%),
+    linear-gradient(120deg, #c6dce0, #e3ecea 54%, #a1bfc9);
+  isolation: isolate;
+}
+.lab-studio::before {
+  content:""; position:absolute; inset:0; pointer-events:none;
+  background: repeating-linear-gradient(108deg,#fff5 0 60px,transparent 60px 73px);
+  mask-image:linear-gradient(140deg,black,transparent 52%); filter:blur(4px)
+}
+.lab-table {
+  position:absolute; inset:calc(50% + 52px) 0 0;
+  background:linear-gradient(#7998a366,transparent 12px),
+    radial-gradient(ellipse at 38% 0%, #fff, transparent 68%),
+    linear-gradient(120deg,#b6c8ce,#e7efef 65%,#bacdd0);
+  border-top:2px solid #fffc;
+}
+.vessel {position:relative;width:220px;height:198px;pointer-events:none}
+.vessel::before,.vessel::after {
+  content:"";position:absolute;inset:auto 2% -14px;height:42px;border-radius:50%;
+  background:radial-gradient(ellipse,#16394688,transparent 70%);transform:scaleX(1.31) translateX(6%);
+}
+.vessel::after {inset:auto 7% 0;height:25px;transform:none;filter:blur(10px);background:transparent}
+.vessel[data-heat=exothermic]::after {background:#ff8636a1}
+.vessel[data-heat=endothermic]::after {background:#4ac6ffa1}
+.glass-wall,.glass-rim,.glass-base {
+  position:absolute;left:8px;right:8px;border:1.5px solid #41637599;
+  box-shadow:inset 0 0 0 2px #fff9, inset 0 0 9px #34607155;
+}
+.glass-wall {
+  top:15px;bottom:3px;border-top:none;overflow:hidden;
+  border-radius:0 0 49% 49% / 0 0 12% 12%;
+  background:linear-gradient(90deg,#35738c44,#fff1 15%,#dff9ff40 56%,#74a6be44 94%,#fff8);
+}
+.glass-rim,.glass-base {
+  border-radius:50%;height:32px;top:0;left:5px;right:5px;
+  background:linear-gradient(176deg,#597d9155,#f9ffff44 52%,#fff9);
+  outline:1px solid #fff9;
+}
+.glass-base {top:auto;bottom:4px;left:10px;right:10px;background:#6993a559}
+.glass-glint {
+  position:absolute;inset:0;
+  background:linear-gradient(90deg,#16496066,transparent 3%,#fff8 5%,transparent 7%,#ffffffba 10%,#fff4 16%, transparent 19% 69%,#fff4 79%, transparent 82%,#24475933 90%,#fff9 96%,#133a5240);
+  box-shadow: inset 0 -4px 2px #fff9, inset 0 -8px 3px #46718b40;
+}
+.graduations {position:absolute;right:21%;top:19%;width:26px;transform:skewY(-6deg)}
+.graduations i {display:block;height:2px;background:#fff;margin-bottom:9px;box-shadow:0 1px 1px #22475e77}
+.graduations i:nth-child(even) {width:55%;margin-left:auto}
+.solution {
+  position:absolute;bottom:18px;left:4px;right:4px;
+  transition:height .78s ease-in-out,background-color 1s ease,opacity .3s;
+  background-image:linear-gradient(#fff2,transparent 40%,#24426232),linear-gradient(90deg,#23546740,transparent 25% 80%,#23546740);
+}
+.solution::before,.meniscus,.sediment {
+  content:"";position:absolute;inset:auto 0 -13px;height:26px;
+  border-radius:50%;background-color:inherit;box-shadow:inset 0 -6px 9px #17436542;
+}
+.meniscus {top:-13px;bottom:auto;border:1px solid #fff9;
+  background-image:linear-gradient(170deg,#fff9,transparent 85%);box-shadow:0 2px 3px #2e597933;
+  animation:slosh 1.35s ease-out}
+.meniscus i {position:absolute;inset:2px 15%;border-radius:50%;border-bottom:2px solid #fffd}
+.sediment {height:32px;box-shadow:inset 0 -9px 8px #19334b50,inset 0 5px 5px #ffffff63;animation:settle 3s both;transform-origin:bottom}
+.gas-column,.floc {position:absolute;height:100%;display:flex;align-items:flex-end}
+.gas-column {bottom:0;transform-origin:bottom;animation:effervesce linear infinite;will-change:transform}
+.gas-column i,.floc i {display:block;aspect-ratio:1;border-radius:50%;box-shadow:0 1px 2px #19395766}
+.gas-column i {background:radial-gradient(circle at 30% 25%,white 10%,transparent 24% 45%,#496b8c55 64%,currentColor 74%);border:1px solid currentColor}
+.floc {animation:sink-floc 2.6s ease-in both;align-items:flex-start}
+.metal-chip {position:absolute;width:42px;height:20px;bottom:12px;left:38%;transform:rotate(-9deg);
+  background-image:linear-gradient(150deg,#fff8,transparent 55%,#16253b80);
+  box-shadow:inset 0 4px #fff7,inset -6px -5px #17273466,0 3px 5px #13294355;
+  border-radius:4px;animation:metal-fall .85s both}
+@keyframes metal-fall {from{transform:translateY(-196px) rotate(80deg)} 70%{transform:translateY(-6px) rotate(-14deg)}}
+@keyframes slosh {0%{transform:rotate(-5deg)}35%{transform:rotate(4deg)}65%{transform:rotate(-2deg)}}
+@keyframes effervesce {0%{transform:translateY(0) scale(.45);opacity:0}20%,80%{opacity:1}60%{transform:translate(6px,-59%)}100%{transform:translateY(-94%);opacity:0}}
+@keyframes sink-floc {from{top:0;opacity:0}20%{opacity:1}to{top:94%;transform:translateX(6px)}}
+@keyframes settle {from{transform:scaleY(.05);opacity:0}}
+@media(prefers-reduced-motion:reduce){.vessel *,.lab-studio *{animation:none!important;transition:none!important}}
+.scilab-reduced-motion .gas-column {bottom:var(--rest)}
+@media(prefers-reduced-motion:reduce){.gas-column{bottom:var(--rest)}}
+.scilab-reduced-motion .vessel *,.scilab-reduced-motion .lab-studio *{animation:none!important;transition:none!important}
+.pour-source {position:absolute;top:-28px;left:28%;width:0;pointer-events:none;opacity:0;transition:opacity .16s}
+.pour-source[data-side=right]{left:72%}
+.pour-source[data-active=true]{opacity:1}
+.pour-bottle {
+  position:absolute;left:-23px;top:16px;width:46px;height:63px;
+  border-radius:13px 13px 6px 6px;border:1px solid #47687a;
+  background-image:linear-gradient(90deg,#27578055,#fff9 14%,transparent 38%,#173a5255 92%,#fff8);
+  transform-origin:50% -16px;transition:transform .3s ease-in-out;
+  transform:rotate(75deg);box-shadow:inset 0 -3px 0 #fff8;
+}
+.pour-bottle::before{content:"";position:absolute;left:14px;top:-17px;width:16px;height:17px;border:1px solid #47687a;background:inherit;border-top:3px solid #829fac}
+.pour-bottle b {position:absolute;top:17px;width:100%;padding:5px 0;text-align:center;font-size:10px;color:#203549;transform:rotate(180deg)}
+[data-side=right] .pour-bottle {transform:rotate(-75deg)}
+[data-active=true] .pour-bottle {transform:rotate(126deg)}
+[data-active=true][data-side=right] .pour-bottle {transform:rotate(-126deg)}
+.pour-jet {position:absolute;left:-4px;width:8px;border-radius:5px;box-shadow:inset 2px 0 #fff9,inset -2px 0 #214d743b;transition:height .78s ease-in-out;transform-origin:top}
+[data-active=true] .pour-jet {animation:start-jet .18s .2s both}
+@keyframes start-jet {from{transform:scaleY(0)}}
+@keyframes current-flow {to {stroke-dashoffset:-20}}
+.charge-flow {animation:current-flow linear infinite}
+.scilab-reduced-motion .charge-flow {display:none}
+@media(prefers-reduced-motion:reduce){.charge-flow{display:none}}
+.lab-studio svg text {font-family:var(--font-bevietnam),sans-serif}
+.lab-studio svg line[marker-end],.lab-studio svg text {transition:x .4s ease-out,y .4s ease-out}
+.lab-chemistry {
+  height:clamp(440px,66vh,620px);
+  container-type:size;
+}
+.lab-apparatus {transform-origin:center 65%}
+@container (min-width:390px) and (min-height:470px) {
+  .lab-apparatus {transform:scale(1.22)}
+}
+@container (min-width:490px) and (min-height:550px) {
+  .lab-apparatus {transform:scale(1.45)}
+}
+.sediment::after {
+  content:"";position:absolute;inset:0;border-radius:inherit;
+  background:radial-gradient(#ffffff70 12%,transparent 38%) 0 0/7px 5px,
+    radial-gradient(#172d5240 15%,transparent 41%) 2px 3px/9px 8px;
+  mask-image:linear-gradient(transparent,black);
+}
+

@@ -1,0 +1,8 @@
+import { NextRequest, NextResponse } from "next/server";
+import { auth } from "@clerk/nextjs/server";
+import { z } from "zod";
+import { getDb } from "@/lib/db";
+export const runtime="nodejs";
+const StateSchema=z.object({progress:z.array(z.object({lessonId:z.string().max(40),mode:z.enum(["theory","review","lab"]),completedAt:z.string().max(40)})).max(1000).optional(),quizHistory:z.array(z.object({lessonId:z.string().max(40),score:z.number().int().min(0).max(100),total:z.number().int().min(1).max(100),date:z.string().max(40)})).max(500).optional(),reviews:z.record(z.string().max(120),z.number().finite()).optional()});
+export async function GET(){const{userId}=await auth();if(!userId)return NextResponse.json({error:"unauthorized"},{status:401});const db=getDb();if(!db)return NextResponse.json({error:"no_database"},{status:503});const rows=await db`SELECT payload FROM learning_state WHERE user_id=${userId}` as unknown as {payload:unknown}[];return NextResponse.json({state:rows[0]?.payload??{}})}
+export async function PUT(req:NextRequest){const{userId}=await auth();if(!userId)return NextResponse.json({error:"unauthorized"},{status:401});const db=getDb();if(!db)return NextResponse.json({error:"no_database"},{status:503});let body:unknown;try{body=await req.json()}catch{return NextResponse.json({error:"bad_json"},{status:400})}const parsed=StateSchema.safeParse(body);if(!parsed.success)return NextResponse.json({error:"bad_input"},{status:400});await db`INSERT INTO learning_state(user_id,payload) VALUES(${userId},${JSON.stringify(parsed.data)}::jsonb) ON CONFLICT(user_id) DO UPDATE SET payload=learning_state.payload || EXCLUDED.payload,updated_at=NOW()`;return NextResponse.json({ok:true})}

@@ -252,3 +252,6 @@ body {
     animation: none !important;
   }
 }
+html.scilab-large { font-size: 120%; }
+html.scilab-contrast { filter: contrast(1.45); }
+html.scilab-reduced-motion *,html.scilab-reduced-motion *::before,html.scilab-reduced-motion *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }

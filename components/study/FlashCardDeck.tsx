@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import type { FlashCard } from "@/lib/flashcards";
 
@@ -12,6 +12,8 @@ export function FlashCardDeck({ cards }: FlashCardDeckProps) {
   const [index, setIndex] = useState(0);
   const [flipped, setFlipped] = useState(false);
   const [known, setKnown] = useState(0);
+  const [schedule, setSchedule] = useState<Record<string, number>>({});
+  useEffect(() => { try { setSchedule(JSON.parse(localStorage.getItem("scilab.flash-review.v1") ?? "{}") as Record<string, number>); } catch { setSchedule({}); } }, []);
 
   if (cards.length === 0) {
     return (
@@ -21,12 +23,22 @@ export function FlashCardDeck({ cards }: FlashCardDeckProps) {
     );
   }
 
-  const card = cards[Math.min(index, cards.length - 1)]!;
+  const ordered = [...cards].sort((a, b) => (schedule[a.id] ?? 0) - (schedule[b.id] ?? 0));
+  const card = ordered[Math.min(index, ordered.length - 1)]!;
   const progress = Math.round(((index + (flipped ? 0.5 : 0)) / cards.length) * 100);
 
   const go = (next: number): void => {
     setFlipped(false);
     setIndex(Math.max(0, Math.min(cards.length - 1, next)));
+  };
+
+  const rate = (remembered: boolean): void => {
+    const next = { ...schedule, [card.id]: Date.now() + (remembered ? 259200000 : 60000) };
+    setSchedule(next);
+    try { localStorage.setItem("scilab.flash-review.v1", JSON.stringify(next)); } catch { /* unavailable */ }
+    void import("@/lib/learningSync").then(({syncLearningState})=>syncLearningState({reviews:next}));
+    if (remembered) setKnown((n) => n + 1);
+    if (index < ordered.length - 1) go(index + 1);
   };
 
   return (
@@ -103,12 +115,13 @@ export function FlashCardDeck({ cards }: FlashCardDeckProps) {
         >
           {flipped ? "Úp lại" : "Lật thẻ"}
         </button>
+        {flipped && <button type="button" className="sticker-btn bg-[#fde2d8] px-4 py-2 text-sm text-ink" onClick={() => rate(false)}>Chưa nhớ · ôn lại sớm</button>}
         <button
           type="button"
           className="sticker-btn bg-teal-soft px-4 py-2 text-sm text-ink"
           onClick={() => {
-            if (flipped) setKnown((k) => k + 1);
-            if (index < cards.length - 1) go(index + 1);
+            if (flipped) rate(true);
+            else if (index < ordered.length - 1) go(index + 1);
           }}
         >
           {index >= cards.length - 1 ? "Xong bộ thẻ" : "Thuộc →"}

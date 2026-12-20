@@ -10,6 +10,7 @@ import { FlashCardDeck } from "@/components/study/FlashCardDeck";
 import { ModeSwitchNav } from "@/components/study/ModeSwitchNav";
 import { Sparkle } from "@/components/decor/Sparkle";
 import { WaveLoading } from "@/components/ui/WaveLoading";
+import { markProgress } from "@/lib/progress";
 
 export default function ReviewPage() {
   return (
@@ -44,6 +45,7 @@ function ReviewClient() {
         note: lesson.description,
         pairs: lesson.defaultPairs.map(([a, b]) => ({ a, b })),
       });
+      if (lesson) markProgress(lesson.id, "review");
       setError(null);
       setLoading(false);
       return;
@@ -77,6 +79,7 @@ function ReviewClient() {
         if (cancelled) return;
         if (res.ok && data.content?.payload) {
           setPayload(data.content.payload);
+          if (lesson) markProgress(lesson.id, "review");
           setError(null);
         } else if (res.status === 401) {
           setError("Em cần đăng nhập để xem flash card của mình.");

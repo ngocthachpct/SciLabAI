@@ -11,7 +11,7 @@ import { askGeminiWithRetry } from "./gemini";
 import { checkRateLimit, RATE_LIMIT_MESSAGE } from "./rateLimit";
 import {
   canGenerate,
-  recordGeneration,
+  generateWithUsage,
   PRO_REQUIRED_MESSAGE,
   GUEST_PRO_REQUIRED_MESSAGE,
 } from "./plan";
@@ -126,14 +126,14 @@ export async function resolveReaction(
     if (ip && !(await checkRateLimit(ip))) {
       return { ok: false, error: "fallback", message: RATE_LIMIT_MESSAGE };
     }
-    const result = await askGeminiWithRetry(a.id, b.id);
-    const broken = validateReactionResult(result);
-    if (broken) {
-      return { ok: false, error: "fallback", message: "Kết quả AI không hợp lệ." };
-    }
-    if (!options.bypassQuota) {
-      await recordGeneration(options.userId ?? null, ip, "reaction");
-    }
+    const generate = async () => {
+      const result = await askGeminiWithRetry(a.id, b.id);
+      if (validateReactionResult(result)) throw new Error("Invalid AI result");
+      return result;
+    };
+    const result = options.bypassQuota ? await generate()
+      : await generateWithUsage(options.userId ?? null, ip, "reaction", generate);
+    if (!result) return { ok: false, error: "pro_required", message: GUEST_PRO_REQUIRED_MESSAGE };
     await storeCache(key, result);
     return { ok: true, source: "ai", key, result };
   } catch (err) {

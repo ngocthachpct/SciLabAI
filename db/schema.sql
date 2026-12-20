@@ -71,3 +71,96 @@ CREATE TABLE IF NOT EXISTS ai_usage (
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 CREATE INDEX IF NOT EXISTS idx_ai_usage_key_time ON ai_usage (user_key, created_at);
+-- Existing records remain readable and count toward the current day.
+ALTER TABLE ai_usage ADD COLUMN IF NOT EXISTS guest_day DATE;
+CREATE UNIQUE INDEX IF NOT EXISTS idx_guest_daily_usage ON ai_usage(user_key, guest_day);
+
+CREATE TABLE IF NOT EXISTS study_progress (
+  user_id TEXT NOT NULL,
+  lesson_id TEXT NOT NULL,
+  mode TEXT NOT NULL CHECK (mode IN ('theory','review','lab')),
+  completed_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  PRIMARY KEY (user_id, lesson_id, mode)
+);
+CREATE TABLE IF NOT EXISTS quiz_attempts (
+  id BIGSERIAL PRIMARY KEY,
+  user_id TEXT NOT NULL,
+  lesson_id TEXT NOT NULL,
+  score INT NOT NULL,
+  total INT NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE TABLE IF NOT EXISTS study_assignments (
+  id TEXT PRIMARY KEY,
+  owner_user_id TEXT NOT NULL,
+  lesson_id TEXT NOT NULL,
+  title TEXT NOT NULL,
+  prompt TEXT NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE TABLE IF NOT EXISTS assignment_submissions (
+  id BIGSERIAL PRIMARY KEY,
+  assignment_id TEXT NOT NULL REFERENCES study_assignments(id) ON DELETE CASCADE,
+  student_user_id TEXT NOT NULL,
+  answer TEXT NOT NULL,
+  score INT,
+  feedback TEXT,
+  submitted_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  UNIQUE (assignment_id, student_user_id)
+);
+CREATE TABLE IF NOT EXISTS flashcard_reviews (
+  user_id TEXT NOT NULL,
+  card_id TEXT NOT NULL,
+  due_at TIMESTAMPTZ NOT NULL,
+  remembered BOOLEAN NOT NULL,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  PRIMARY KEY (user_id, card_id)
+);
+CREATE TABLE IF NOT EXISTS learning_state (
+  user_id TEXT PRIMARY KEY,
+  payload JSONB NOT NULL DEFAULT '{}'::jsonb,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE TABLE IF NOT EXISTS classrooms (
+  id TEXT PRIMARY KEY,
+  owner_user_id TEXT NOT NULL,
+  name TEXT NOT NULL,
+  invite_code TEXT NOT NULL UNIQUE,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE TABLE IF NOT EXISTS classroom_members (
+  classroom_id TEXT NOT NULL REFERENCES classrooms(id) ON DELETE CASCADE,
+  student_user_id TEXT NOT NULL,
+  joined_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  PRIMARY KEY (classroom_id, student_user_id)
+);
+CREATE INDEX IF NOT EXISTS idx_classroom_owner ON classrooms(owner_user_id);
+CREATE TABLE IF NOT EXISTS learning_resources (
+ id TEXT PRIMARY KEY,
+ kind TEXT NOT NULL CHECK(kind IN ('question','quiz','group','library','journal')),
+ owner_user_id TEXT NOT NULL,
+ classroom_id TEXT REFERENCES classrooms(id) ON DELETE CASCADE,
+ lesson_id TEXT,
+ payload JSONB NOT NULL,
+ created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS idx_resources_class ON learning_resources(classroom_id,kind);
+CREATE TABLE IF NOT EXISTS timed_attempts (
+ id BIGSERIAL PRIMARY KEY,
+ quiz_id TEXT NOT NULL REFERENCES learning_resources(id) ON DELETE CASCADE,
+ student_user_id TEXT NOT NULL,
+ answers JSONB NOT NULL,
+ score INT NOT NULL,
+ total INT NOT NULL,
+ submitted_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE TABLE IF NOT EXISTS group_messages (
+ id BIGSERIAL PRIMARY KEY,
+ resource_id TEXT NOT NULL REFERENCES learning_resources(id) ON DELETE CASCADE,
+ user_id TEXT NOT NULL,
+ body TEXT NOT NULL,
+ created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+ALTER TABLE timed_attempts ADD COLUMN IF NOT EXISTS started_at TIMESTAMPTZ NOT NULL DEFAULT NOW();
+ALTER TABLE timed_attempts ADD COLUMN IF NOT EXISTS completed_at TIMESTAMPTZ;
+CREATE UNIQUE INDEX IF NOT EXISTS idx_timed_one_attempt ON timed_attempts(quiz_id,student_user_id);

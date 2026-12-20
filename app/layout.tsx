@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { ClerkProvider } from "@clerk/nextjs";
 import { Baloo_2, Be_Vietnam_Pro } from "next/font/google";
 import "./globals.css";
+import { AccessibilityControls } from "@/components/AccessibilityControls";
 
 const baloo = Baloo_2({
   subsets: ["latin", "vietnamese"],
@@ -32,7 +33,7 @@ export default function RootLayout({
 }>) {
   const body = (
     <html lang="vi" className={`${baloo.variable} ${bevietnam.variable}`}>
-      <body className="font-body paper-bg min-h-screen">{children}</body>
+      <body className="font-body paper-bg min-h-screen">{children}<AccessibilityControls /></body>
     </html>
   );
 

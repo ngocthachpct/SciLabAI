@@ -46,6 +46,22 @@ export function usePlan() {
 
   useEffect(() => {
     void refresh();
+    const onFocus = () => { void refresh(); };
+    window.addEventListener("focus", onFocus);
+    // Vietnam observes UTC+7 year round. Refresh open tabs at local midnight.
+    const day = 86_400_000;
+    let timer: number;
+    const schedule = () => {
+      timer = window.setTimeout(() => {
+        void refresh();
+        schedule();
+      }, day - ((Date.now() + 7 * 3_600_000) % day) + 1000);
+    };
+    schedule();
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("focus", onFocus);
+    };
   }, [refresh]);
 
   return { info, loading, refresh };

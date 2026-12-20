@@ -14,19 +14,8 @@ export function SimFrame({ title, subtitle, children }: SimFrameProps) {
   return (
     <section
       aria-label={title}
-      className="card-sticker relative flex h-full min-h-[420px] flex-col overflow-hidden"
-      style={{ backgroundColor: "#f7ecd8" }}
+      className="lab-studio card-sticker relative flex h-full min-h-[420px] flex-col overflow-hidden"
     >
-      <div
-        aria-hidden
-        className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full opacity-50"
-        style={{
-          width: 520,
-          height: 520,
-          background:
-            "repeating-conic-gradient(from -6deg at 50% 50%, rgba(242,193,78,0.30) 0deg 8deg, transparent 8deg 24deg)",
-        }}
-      />
       <div className="relative z-10 flex flex-wrap items-center gap-2 border-b-2 border-ink/10 px-4 py-3">
         <h2 className="font-display text-base font-extrabold text-ink">{title}</h2>
         {subtitle && (

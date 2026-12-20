@@ -10,8 +10,8 @@ import {
 export const runtime = "nodejs";
 
 const BodySchema = z.object({
-  a: z.string(),
-  b: z.string(),
+  a: z.string().min(1).max(40),
+  b: z.string().min(1).max(40),
 });
 
 export async function POST(req: NextRequest) {

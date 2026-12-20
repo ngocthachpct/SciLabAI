@@ -10,7 +10,7 @@
 
 **Giá trị:** học và thực hành khoa học không lo cháy nổ, thiếu hóa chất hay thiếu thiết bị.
 
-**Giai đoạn hiện tại:** DEMO. Mỗi danh tính (user đã đăng nhập hoặc IP của khách) có **1 lượt Gemini miễn phí trọn đời**, dùng chung cho tạo bài AI và phân tích phản ứng mới. Hết lượt phải nâng **SciLab Pro** (mock, không thanh toán thật) hoặc học nội dung có sẵn: bài SGK tĩnh và bài mẫu demo. Cache/local/sổ tay không tính quota; Pro vẫn chịu rate limit/phút.
+**Giai đoạn hiện tại:** DEMO. Khách có **1 lượt Gemini mỗi ngày theo IP**, làm mới lúc 0 giờ Việt Nam. Tài khoản Free có hạn mức trọn đời riêng. Tạo bài AI và phân tích phản ứng mới dùng chung hạn mức. Cache/local/sổ tay không tính quota. Pro vẫn chịu rate limit/phút.
 
 **Dữ liệu demo:** chạy `npm run db:init` rồi `npm run db:seed` để tạo 42 bản ghi `lesson_content` (14 bài × lý thuyết/flashcard/lab) với `source='demo'`, `owner_user_id=NULL`, hiển thị công khai ở nguồn **“Bài mẫu”** trên trang `/hoc`.
 
@@ -46,7 +46,7 @@ GEMINI_API_KEY=...                      # từ Google AI Studio
 GEMINI_MODEL=<tên model Flash hiện hành>
 GEMINI_MODEL_FALLBACKS=                # model dự phòng, phân tách bằng dấu phẩy
 RATE_LIMIT_PER_MINUTE=10               # số lần gọi AI / IP / phút
-FREE_AI_GENERATIONS=1                  # lượt AI miễn phí trọn đời / user hoặc IP
+FREE_AI_GENERATIONS=1                  # lượt AI miễn phí trọn đời / tài khoản Free
 ALLOW_DEMO_PRO=true                    # bật nâng Pro demo (không thanh toán)
 WARM_CACHE_TOKEN=                      # token để script warm-cache bỏ qua quota
 ```

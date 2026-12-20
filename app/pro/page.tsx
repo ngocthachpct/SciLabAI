@@ -9,8 +9,8 @@ import { usePlan } from "@/hooks/usePlan";
 import { hasClerk } from "@/hooks/useClerkOptional";
 
 const FREE_FEATURES = [
-  "1 lượt tạo bài bằng AI",
-  "1 lượt phân tích phản ứng AI trong Lab",
+  "Lượt AI dùng chung cho tạo bài và phân tích phản ứng mới",
+  "Khách có 1 lượt mỗi ngày theo IP, làm mới lúc 0 giờ Việt Nam",
   "Toàn bộ bài SGK sẵn có",
   "Kho bài mẫu demo",
   "Sổ tay & danh hiệu",
@@ -101,7 +101,7 @@ export default function ProPage() {
           Học không giới hạn cùng SciLab Pro
         </h2>
         <p className="mt-2 max-w-2xl text-sm font-medium leading-relaxed text-ink-soft">
-          Gói Free có 1 lượt AI để em trải nghiệm. Khi cần tạo thêm bài học bằng AI
+          Khách có 1 lượt AI mỗi ngày. Tài khoản Free có hạn mức dùng thử riêng. Khi cần tạo thêm bài học bằng AI
           hoặc phân tích phản ứng mới trong Lab, hãy nâng cấp Pro. Đây là bản demo:
           kích hoạt ngay, không cần thanh toán.
         </p>
@@ -120,7 +120,7 @@ export default function ProPage() {
           </div>
           <div className="sticker-flat bg-teal-soft px-4 py-3">
             <p className="text-xs font-bold uppercase tracking-wide text-ink-soft">
-              Lượt AI miễn phí
+              {info.isAuthenticated ? "Lượt AI miễn phí" : "Lượt AI đã dùng hôm nay"}
             </p>
             <p className="font-display text-2xl font-extrabold text-ink">
               {info.isPro ? "Không giới hạn" : `${info.used}/${info.freeLimit}`}

@@ -18,12 +18,13 @@ export async function getOptionalUserId(): Promise<string | null> {
   }
 }
 
-export function getClientIp(req: NextRequest): string | null {
-  return (
+export function getClientIp(req: NextRequest): string {
+  const ip = (
     req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ??
     req.headers.get("x-real-ip") ??
-    null
+    "unknown"
   );
+  return ip.slice(0, 128) || "unknown";
 }
 
 /** Warm-cache scripts may bypass the free quota with a shared secret header. */

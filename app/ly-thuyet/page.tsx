@@ -10,6 +10,7 @@ import { Sparkle } from "@/components/decor/Sparkle";
 import { ModeSwitchNav } from "@/components/study/ModeSwitchNav";
 import { WaveLoading } from "@/components/ui/WaveLoading";
 import { getReagent } from "@/lib/reagents";
+import { markProgress } from "@/lib/progress";
 
 export default function TheoryPage() {
   return (
@@ -53,6 +54,7 @@ function TheoryClient() {
             }
           : undefined,
       });
+      if (lesson) markProgress(lesson.id, "theory");
       setError(null);
       setLoading(false);
       return;
@@ -76,6 +78,7 @@ function TheoryClient() {
         if (cancelled) return;
         if (res.ok && data.content?.payload) {
           setPayload(data.content.payload);
+          if (lesson) markProgress(lesson.id, "theory");
           setError(null);
         } else if (res.status === 401) {
           setError("Em cần đăng nhập để xem bài của mình.");

@@ -92,6 +92,14 @@ export function computeSimResult(type: SimType, p: Record<string, number>): SimR
     case "convex-lens": {
       const f = p.f ?? 10;
       const u = p.u ?? 30;
+      if (f === u) {
+        return {
+          headline: "Ảnh ở vô cực",
+          formula: "1/f = 1/u + 1/v",
+          details: [`u = f = ${fmt(f)} cm`, "Các tia ló từ cùng một điểm vật song song với nhau."],
+          note: "Không hứng được ảnh rõ trên màn ở khoảng cách hữu hạn.",
+        };
+      }
       const denom = 1 / f - 1 / u;
       const real = denom > 0.0001;
       const v = real ? 1 / denom : -1 / Math.abs(denom || 0.001);

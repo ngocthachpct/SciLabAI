@@ -13,7 +13,7 @@ import {
 } from "@/lib/requestIdentity";
 import {
   canGenerate,
-  recordGeneration,
+  generateWithUsage,
   GUEST_PRO_REQUIRED_MESSAGE,
   PRO_REQUIRED_MESSAGE,
 } from "@/lib/plan";
@@ -108,7 +108,12 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ id: string
 
   let payload: LessonPayload;
   try {
-    payload = await generateLessonContent(lesson, text, kind);
+    const result = await generateWithUsage(userId, ip, "lesson_import",
+      () => generateLessonContent(lesson, text, kind));
+    if (!result) {
+      return NextResponse.json({ error: "pro_required", message: GUEST_PRO_REQUIRED_MESSAGE }, { status: 402 });
+    }
+    payload = result;
   } catch (err) {
     const msg =
       err instanceof Error && err.message.includes("Chưa cấu hình AI")
@@ -118,8 +123,6 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ id: string
           : "AI không đọc hiểu được tài liệu này. Em thử file bài giảng rõ hơn nhé!";
     return NextResponse.json({ error: "fallback", message: msg }, { status: 200 });
   }
-
-  await recordGeneration(userId, ip, "lesson_import");
 
   const db = getDb();
   if (!db) {

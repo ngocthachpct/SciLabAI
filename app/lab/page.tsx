@@ -59,8 +59,11 @@ function LabClient() {
   const [contentError, setContentError] = useState<string | null>(null);
   const [contentLoading, setContentLoading] = useState(false);
   const [doneKeys, setDoneKeys] = useState<ReadonlySet<string>>(new Set());
+  const [prediction, setPrediction] = useState("");
+  const [predictionSaved, setPredictionSaved] = useState(false);
 
   const runCounter = useRef(1);
+  const benchRef = useRef<HTMLDivElement>(null);
 
   const notebook = useNotebook();
   const plan = usePlan();
@@ -205,13 +208,15 @@ function LabClient() {
   };
 
   const handleSubmit = (): void => {
-    if (selected.length !== 2) return;
+    if (busy || selected.length !== 2) return;
     const a = getReagent(selected[0]);
     const b = getReagent(selected[1]);
     if (!a || !b || a.id === b.id) return;
 
     setBusy(true);
     setRun({ id: runCounter.current++, a, b });
+    setPredictionSaved(Boolean(prediction.trim()));
+    benchRef.current?.scrollIntoView({ block: "nearest" });
     setAnalysis(null);
     setPanelLoading(true);
   };
@@ -228,7 +233,7 @@ function LabClient() {
     });
     setPanelLoading(false);
     setBusy(false);
-    if (out.source === "ai") void plan.refresh();
+    if (out.source === "ai" || out.upgradeUrl) void plan.refresh();
     if (out.result && out.result.has_reaction) {
       const key = pairKey(out.a.id, out.b.id);
       setDoneKeys((prev) => new Set(prev).add(key));
@@ -359,6 +364,8 @@ function LabClient() {
           >
             {plan.info.isPro
               ? "★ Pro"
+              : !plan.info.isAuthenticated
+                ? `AI hôm nay: còn ${plan.info.remaining}/1`
               : plan.info.remaining > 0
                 ? `AI: ${plan.info.remaining} lượt`
                 : "Hết lượt AI · Nâng Pro"}
@@ -409,6 +416,12 @@ function LabClient() {
         />
       ) : (
         <>
+          <section className="card-sticker flex flex-col gap-2 p-4">
+            <h2 className="font-display font-extrabold text-ink">🔎 Bước 1: Dự đoán hiện tượng</h2>
+            <p className="text-sm text-ink-soft">Chọn hai chất rồi bấm “Thực hiện thí nghiệm”. Em có thể ghi dự đoán trước khi thử (không bắt buộc).</p>
+            <textarea value={prediction} onChange={(e) => { setPrediction(e.target.value); setPredictionSaved(false); }} rows={2} maxLength={400} placeholder="Ví dụ: dung dịch đổi màu, có khí thoát ra hoặc không có phản ứng…" className="w-full rounded-lg border-2 border-ink bg-paper p-3 text-sm" />
+            {predictionSaved && analysis?.result && <p className="text-sm font-semibold text-teal">Bước 3: Đối chiếu dự đoán với phần quan sát và giải thích bên dưới.</p>}
+          </section>
           {/* Lesson tasks */}
           {!contentLoading && tasks.length > 0 && (
             <LessonTaskCard
@@ -434,7 +447,7 @@ function LabClient() {
             </div>
 
             <div className="order-1 min-h-[440px] lg:min-h-0">
-              <div className="h-full">
+              <div ref={benchRef} className="h-full">
                 <LabBench
                   run={run}
                   requestResult={requestResult}

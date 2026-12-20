@@ -27,6 +27,8 @@ import { PrefillNickname } from "@/components/auth/PrefillNickname";
 import { WaveLoading } from "@/components/ui/WaveLoading";
 import { hasClerk } from "@/hooks/useClerkOptional";
 import { usePlan } from "@/hooks/usePlan";
+import { ProgressSummary } from "@/components/study/ProgressSummary";
+import { DailyChallenge } from "@/components/study/DailyChallenge";
 
 type StudyMode = "theory" | "review" | "lab";
 type Source = "sgk" | "demo" | "mine";
@@ -79,6 +81,7 @@ export default function StudyPage() {
   const notebook = useNotebook();
   const plan = usePlan();
   const [nicknameOpen, setNicknameOpen] = useState(false);
+  const [lessonSearch, setLessonSearch] = useState("");
 
   const [grade, setGrade] = useState<Grade | null>(null);
   const [subject, setSubject] = useState<Subject | null>(null);
@@ -108,6 +111,7 @@ export default function StudyPage() {
           (a, b) => a.order - b.order
         )
       : [];
+  const visibleLessons = lessonsForGrade.filter((l) => `${l.title} ${l.description}`.toLocaleLowerCase("vi").includes(lessonSearch.trim().toLocaleLowerCase("vi")));
 
   const loadDemo = useCallback(async () => {
     if (!grade || !subject || !contentKind) return;
@@ -298,7 +302,9 @@ export default function StudyPage() {
           >
             {plan.info.isPro
               ? "★ Pro"
-              : `AI: ${plan.info.used}/${plan.info.freeLimit}`}
+              : plan.info.isAuthenticated
+                ? `AI: ${plan.info.used}/${plan.info.freeLimit}`
+                : `AI hôm nay: còn ${plan.info.remaining}/1`}
           </Link>
           <button
             type="button"
@@ -314,6 +320,10 @@ export default function StudyPage() {
       {hasClerk && (
         <PrefillNickname hasName={notebook.hasName} setNickname={notebook.setNickname} />
       )}
+
+      <ProgressSummary />
+      <nav className="flex flex-wrap gap-2"><Link href="/lop-hoc" className="sticker-btn bg-lilac px-3 py-2 text-sm">🏫 Lớp học</Link><Link href="/quiz" className="sticker-btn bg-mustard px-3 py-2 text-sm">Quiz</Link><Link href="/so-sanh" className="sticker-btn bg-teal-soft px-3 py-2 text-sm">So sánh</Link></nav>
+      <DailyChallenge />
 
       {/* 1 Khối */}
       <section className="card-sticker p-5" style={{ opacity: step === 1 ? 1 : 0.75 }}>
@@ -481,8 +491,10 @@ export default function StudyPage() {
         )}
 
         {source === "sgk" && (
+          <>
+          <input value={lessonSearch} onChange={(e) => setLessonSearch(e.target.value)} placeholder="Tìm bài học…" aria-label="Tìm bài học" className="mt-3 w-full rounded-lg border-2 border-ink bg-paper p-3 text-sm" />
           <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
-            {lessonsForGrade.map((l) => (
+            {visibleLessons.map((l) => (
               <button
                 key={l.id}
                 type="button"
@@ -495,7 +507,9 @@ export default function StudyPage() {
                 <p className="mt-1 text-xs font-medium text-ink-soft">{l.description}</p>
               </button>
             ))}
+            {visibleLessons.length === 0 && <p className="text-sm text-ink-soft">Không tìm thấy bài phù hợp.</p>}
           </div>
+          </>
         )}
 
         {source === "demo" && (
